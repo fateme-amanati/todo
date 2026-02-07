@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MiniPlan — Full Offline</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3c78ff">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=70"/>
+</head>
+<body>
+<div id="toastWrap" class="toastWrap" aria-live="polite"></div>
+<canvas id="confetti" class="confetti"></canvas>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div class="t1">MiniPlan</div>
+        <div class="t2">Full Offline • <span id="verBadge">v6.7.0 (English Fortune + Habits + Notifications + Breathe)</span></div>
+      </div>
+    </div>
+
+    <div class="sideBtns">
+      <button class="sideBtn active" data-tab="dashboard"><span>🏠</span><b>Dashboard</b></button>
+      <button class="sideBtn" data-tab="planner"><span>🗓️</span><b>Planner</b></button>
+      <button class="sideBtn" data-tab="trackers"><span>✨</span><b>Trackers</b></button>
+      <button class="sideBtn" data-tab="stats"><span>📈</span><b>Stats</b></button>
+      <button class="sideBtn" data-tab="fortune"><span>🃏</span><b>Fortune</b></button>
+      <button class="sideBtn" data-tab="settings"><span>🎨</span><b>Settings</b></button>
+    </div>
+
+    <div class="sideFooter">
+      <button id="exportBtn" class="btn ghost">Export</button>
+      <button id="importBtn" class="btn ghost">Import</button>
+      <button id="resetBtn" class="btn danger">Reset</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="dateRow">
+        <button id="prevDay" class="iconBtn" title="Previous day">‹</button>
+        <div class="dateStack">
+          <div id="dateTitle" class="dateTitle">—</div>
+          <div id="dateSubtitle" class="dateSubtitle">—</div>
+        </div>
+        <button id="nextDay" class="iconBtn" title="Next day">›</button>
+      </div>
+      <div class="topActions">
+        <button id="todayBtn" class="btn">Today</button>
+        <button id="quickAddBtn" class="btn primary">+ Quick Add</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab active">
+      <div class="grid2">
+        <section class="card">
+          <div class="cardHeader">
+            <h2>MiniBuddy</h2>
+            <div class="row" style="gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+              <select id="moodSel" class="miniSel" title="How do you feel today?">
+                <option value="">Mood</option>
+                <option value="happy">😊 Happy</option>
+                <option value="calm">🧘 Calm</option>
+                <option value="meh">😐 Meh</option>
+                <option value="tired">😴 Tired</option>
+                <option value="stressed">😵‍💫 Stressed</option>
+              </select>
+              <button id="inspireBtn" class="btn sm">✨ Inspire</button>
+              <span class="badge" id="buddyMood">—</span>
+              <span class="badge mono" id="levelBadge">Lv 1</span>
+              <span class="badge mono" id="xpBadge">XP 0</span>
+              <span class="badge mono" id="streakBadge">Streak: 0</span>
+            </div>
+          </div>
+          <div class="cardBody buddy">
+            <div class="avatar" id="avatar">
+              <svg id="avatarSvg" xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="g" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0" stop-color="#3B82F6"/>
+                    <stop offset="1" stop-color="#A855F7"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="46" fill="url(#g)" opacity=".18"/>
+                <circle cx="60" cy="62" r="40" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.18)" stroke-width="3"/>
+                <circle id="eyeL" cx="44" cy="56" r="6" fill="#E8ECF6"/>
+                <circle id="eyeR" cx="76" cy="56" r="6" fill="#E8ECF6"/>
+                <path id="mouth" d="M46 78c6 6 22 6 28 0" fill="none" stroke="#E8ECF6" stroke-width="6" stroke-linecap="round"/>
+                <path id="spark" d="M88 24l3.3 6.5 7.2 1-5.2 5.0 1.2 7.2-6.5-3.4-6.5 3.4 1.2-7.2-5.2-5.0 7.2-1z" fill="#FACC15" opacity=".9"/>
+              </svg>
+            </div>
+            <div class="buddyText">
+              <div class="buddyName">MiniBuddy</div>
+              <div class="bubble" id="buddyText">Ready ✨</div>
+              <div class="hint">Mini achievements + confetti when you hit goals.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHeader">
+            <h2>Today Focus</h2>
+            <span class="badge">Quick</span>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <input id="focusInput" class="grow" placeholder="Your main focus today…"/>
+              <button id="saveFocus" class="btn small primary">Save</button>
+            </div>
+            <div class="split">
+              <div>
+                <h3 class="sub">To‑Do</h3>
+                <div class="row">
+                  <input id="todoText" class="grow" placeholder="Add task…"/>
+                  <button id="addTodo" class="btn small">Add</button>
+                </div>
+                <div id="todoList" class="list"></div>
+              </div>
+              <div>
+                <h3 class="sub">Reminders</h3>
+                <div class="row">
+                  <input id="remText" class="grow" placeholder="Add reminder…"/>
+                  <input id="remTime" class="w120" type="time" title="Optional time"/>
+                  <button id="addRem" class="btn small">Add</button>
+                </div>
+                <div id="remList" class="list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="cardHeader">
+          <h2>Focus Timer</h2>
+          <span class="badge mono" id="focusTimer">00:00</span>
+        </div>
+        <div class="cardBody">
+          <div class="row" style="flex-wrap:wrap;">
+            <button id="focusStart" class="btn primary">Start</button>
+            <button id="focusPause" class="btn">Pause</button>
+            <button id="focusReset" class="btn ghost">Reset</button>
+            <button id="breatheBtn" class="btn ghost">Breathe</button>
+            <div class="spacer"></div>
+            <select id="focusPreset" class="miniSel" title="Preset">
+              <option value="25" selected>Pomodoro 25m</option>
+              <option value="15">15m</option>
+              <option value="45">45m</option>
+              <option value="60">60m</option>
+            </select>
+          </div>
+          <div class="hint">Focus sessions give XP and unlock achievements ✨</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHeader">
+          <h2>Notes (Today)</h2>
+          <span class="badge">Journal</span>
+        </div>
+        <div class="cardBody">
+          <textarea id="noteBox" class="textarea" placeholder="Write what happened today…"></textarea>
+          <div class="row end">
+            <button id="saveNote" class="btn primary">Save note</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- PLANNER -->
+    <section id="tab-planner" class="tab">
+      <div class="grid2 wide">
+        <section class="card">
+          <div class="cardHeader">
+            <h2>Calendar</h2>
+            <div class="row">
+              <button id="calPrev" class="iconBtn" title="Prev month">‹</button>
+              <div class="badge" id="calTitle">—</div>
+              <button id="calNext" class="iconBtn" title="Next month">›</button>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="calHead" id="calHead"></div>
+            <div class="calGrid" id="calGrid"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHeader">
+            <h2>Time Blocks</h2>
+            <span class="badge mono" id="snapBadge">Snap: 15m</span>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <label class="field">
+                <span>Snap</span>
+                <select id="snapSel">
+                  <option value="5">5m</option>
+                  <option value="10">10m</option>
+                  <option value="15" selected>15m</option>
+                  <option value="30">30m</option>
+                </select>
+              </label>
+              <label class="field grow">
+                <span>Category</span>
+                <select id="catSel"></select>
+              </label>
+              <label class="field grow2">
+                <span>Title</span>
+                <input id="titleInput" placeholder="e.g., Math study, Gym, Work…"/>
+              </label>
+              <button id="addBlock" class="btn primary">Add block</button>
+            </div>
+
+            <div class="laneWrap">
+              <div class="laneHeader">
+                <div class="badge">Plan</div>
+                <div class="hint">Drag on empty area to create • Drag block to move • Use handle to resize</div>
+              </div>
+              <div class="lane" id="lanePlan">
+                <div class="hours" id="hoursPlan"></div>
+              </div>
+
+              <div class="laneHeader" style="margin-top:14px;">
+                <div class="badge">Log (What I did)</div>
+                <div class="hint">Same controls • use Log to record real activity</div>
+              </div>
+              <div class="lane" id="laneLog">
+                <div class="hours" id="hoursLog"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="cardHeader between">
+          <h2>Blocks (Today)</h2>
+          <span class="badge mono"><span id="blockCount">0</span> items</span>
+        </div>
+        <div class="cardBody">
+          <div id="blockList" class="list"></div>
+          <div class="hint">Click a block in the lane to edit • right‑click deletes.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHeader">
+          <h2>Categories</h2>
+          <span class="badge">Your own</span>
+        </div>
+        <div class="cardBody">
+          <div class="row">
+            <input id="newCatName" class="grow" placeholder="Category name (e.g., Study)"/>
+            <input id="newCatEmoji" class="w90" placeholder="Emoji (📚)"/>
+            <input id="newCatColor" class="w140" type="color" value="#3b82f6"/>
+            <button id="addCat" class="btn">Add</button>
+          </div>
+          <div id="catList" class="chips"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- TRACKERS -->
+    <section id="tab-trackers" class="tab">
+      <div class="grid2">
+        <section class="card">
+          <div class="cardHeader"><h2>Water</h2><span class="badge">💧</span></div>
+          <div class="cardBody">
+            <div class="kpiRow">
+              <div class="svgBox" id="waterWidget"></div>
+              <div class="kpi">
+                <div class="num"><span id="waterNow">0</span> / <span id="waterGoal">8</span></div>
+                <div class="row">
+                  <button id="waterMinus" class="btn small">-</button>
+                  <button id="waterPlus" class="btn small">+</button>
+                  <input id="waterGoalInput" class="w120" type="number" min="0" step="1" placeholder="Goal"/>
+                  <button id="saveWaterGoal" class="btn small primary">Set goal</button>
+                </div>
+                <div class="bar"><i id="barWater"></i></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHeader"><h2>Energy</h2><span class="badge">⚡</span></div>
+          <div class="cardBody">
+            <div class="kpiRow">
+              <div class="svgBox" id="energyWidget"></div>
+              <div class="kpi">
+                <div class="num"><span id="burnNow">0</span> / <span id="burnGoal">300</span> kcal</div>
+                <div class="row">
+                  <input id="burnNowInput" class="w120" type="number" min="0" step="10" placeholder="Today"/>
+                  <input id="burnGoalInput" class="w120" type="number" min="0" step="10" placeholder="Goal"/>
+                  <button id="saveBurn" class="btn small primary">Save</button>
+                </div>
+                <div class="bar"><i id="barBurn"></i></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHeader"><h2>Food</h2><span class="badge">🍲</span></div>
+          <div class="cardBody">
+            <div class="kpiRow">
+              <div class="svgBox" id="foodWidget"></div>
+              <div class="kpi">
+                <div class="num"><span id="foodNow">0</span> / <span id="foodGoal">1800</span> kcal</div>
+                <div class="row">
+                  <input id="foodNowInput" class="w120" type="number" min="0" step="50" placeholder="Today"/>
+                  <input id="foodGoalInput" class="w120" type="number" min="0" step="50" placeholder="Goal"/>
+                  <button id="saveFood" class="btn small primary">Save</button>
+                </div>
+                <div class="bar"><i id="barFood"></i></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHeader"><h2>Sleep</h2><span class="badge">🔋</span></div>
+          <div class="cardBody">
+            <div class="kpiRow">
+              <div class="svgBox" id="batteryWidget"></div>
+              <div class="kpi">
+                <div class="num"><span id="sleepNow">0</span> / 8 h</div>
+                <div class="row">
+                  <input id="sleepStart" class="w140" type="time"/>
+                  <input id="sleepEnd" class="w140" type="time"/>
+                  <button id="saveSleep" class="btn small primary">Save</button>
+                </div>
+                <div class="bar"><i id="barSleep"></i></div>
+              </div>
+            </div>
+          </div>
+        
+        <section class="card">
+          <div class="cardHeader"><h2>Habits</h2><span class="badge">✅</span></div>
+          <div class="cardBody">
+            <div class="row" style="flex-wrap:wrap;">
+              <input id="habitName" class="grow" placeholder="Add a habit (e.g., Walk 20 min)"/>
+              <button id="addHabit" class="btn small primary">Add</button>
+            </div>
+            <div id="habitsList" class="list"></div>
+            <div class="hint">Tip: check habits daily to build a streak 🔥</div>
+          </div>
+        </section>
+</section>
+      </div>
+
+      <div class="grid2 wide" style="margin-top:16px;">
+        <section class="card">
+          <div class="cardHeader"><h2>Expenses</h2><span class="badge">€</span></div>
+          <div class="cardBody">
+            <div class="row expenseRow">
+              <input id="expTitle" class="grow2 expGrow" placeholder="Title (e.g., groceries)"/>
+              <input id="expAmt" class="w140 expAmt" type="number" step="0.5" placeholder="Amount"/>
+              <button id="addExp" class="btn">Add</button>
+              <div class="badge">Total: <span id="expTotal">0</span></div>
+            </div>
+            <div id="expList" class="list"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHeader"><h2>Routines</h2><span class="badge">🧴</span></div>
+          <div class="cardBody">
+            <div class="row">
+              <input id="routineText" class="grow" placeholder="e.g., skincare AM"/>
+              <button id="addRoutine" class="btn">Add</button>
+            </div>
+            <div id="routineList" class="list"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="tab-stats" class="tab">
+      <section class="card">
+        <div class="cardHeader">
+          <h2>Charts (Last 7 days)</h2>
+          <span class="badge">Offline</span>
+        </div>
+        <div class="cardBody">
+          <div class="grid2">
+            <div class="miniCard">
+              <div class="miniTop"><b>Study (hours)</b><span class="badge">📚</span></div>
+              <canvas id="chartStudy" class="chart"></canvas>
+            </div>
+            <div class="miniCard">
+              <div class="miniTop"><b>Sleep (hours)</b><span class="badge">🔋</span></div>
+              <canvas id="chartSleep" class="chart"></canvas>
+            </div>
+            <div class="miniCard">
+              <div class="miniTop"><b>Water (cups)</b><span class="badge">💧</span></div>
+              <canvas id="chartWater" class="chart"></canvas>
+            </div>
+            <div class="miniCard">
+              <div class="miniTop"><b>Burn (kcal)</b><span class="badge">⚡</span></div>
+              <canvas id="chartBurn" class="chart"></canvas>
+            </div>
+            <div class="miniCard">
+              <div class="miniTop"><b>Food (kcal)</b><span class="badge">🍲</span></div>
+              <canvas id="chartFood" class="chart"></canvas>
+            </div>
+            <div class="miniCard">
+              <div class="miniTop"><b>Expenses</b><span class="badge">€</span></div>
+              <canvas id="chartExp" class="chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHeader"><h2>Goals</h2><span class="badge">Targets</span></div>
+        <div class="cardBody">
+          <div class="row">
+            <select id="goalType" class="w200">
+              <option value="weight">Weight (kg)</option>
+              <option value="studyHours">Study hours</option>
+              <option value="burn">Burn kcal</option>
+              <option value="water">Water cups</option>
+              <option value="sleep">Sleep hours</option>
+              <option value="expense">Expense limit</option>
+            </select>
+            <input id="goalTarget" class="w140" type="number" step="0.1" placeholder="Target"/>
+            <input id="goalDate" class="w160" type="date"/>
+            <input id="goalNote" class="grow" placeholder="Note (optional)"/>
+            <button id="addGoal" class="btn primary">Add goal</button>
+          </div>
+          <div id="goalList" class="list"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- FORTUNE -->
+    <section id="tab-fortune" class="tab">
+  <div class="grid2">
+    <section class="card">
+      <div class="cardHeader between">
+        <h2>Card Fortune 🃏</h2>
+        <span class="badge mono" id="fortuneHint">for fun</span>
+      </div>
+      <div class="cardBody">
+        <div class="hint">Just for fun and inspiration — not a real prediction.</div>
+
+        <div class="fortuneStage" id="fortuneStage">
+          <div class="cardBack" id="cardBack">
+            <div class="sparkle"></div>
+            <div class="sparkle s2"></div>
+            <div class="sparkle s3"></div>
+            <div class="cardBackInner">MiniPlan</div>
+          </div>
+          <div class="cardFront" id="cardFront" style="display:none">
+            <div class="cardRank" id="cardRank">A</div>
+            <div class="cardSuit" id="cardSuit">♠</div>
+            <div class="cardName" id="cardName">Ace of Spades</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px; flex-wrap:wrap;">
+          <button class="btn primary" id="drawCardBtn">Draw a card</button>
+          <button class="btn" id="shuffleBtn">Shuffle</button>
+          <button class="btn" id="saveFortuneBtn">Save to Journal</button>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="cardHeader"><h3>Your message</h3></div>
+          <div id="fortuneText" class="fortuneText">Draw a card to get your message ✨</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardHeader between">
+        <h2>Mini Achievements ✨</h2>
+        <span class="badge mono" id="badgeCount">0</span>
+      </div>
+      <div class="cardBody">
+        <div class="hint">Unlock badges by completing tasks, focus sessions, and streaks.</div>
+        <div id="badgesGrid" class="badgesGrid"></div>
+      </div>
+    </section>
+  </div>
+</section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab">
+      <section class="card">
+        <div class="cardHeader"><h2>Theme</h2><span class="badge">Custom</span></div>
+        <div class="cardBody">
+          <div class="grid2">
+            <label class="field"><span>Background</span><input id="cBg" type="color" value="#0b1020"/></label>
+            <label class="field"><span>Surface</span><input id="cSurface" type="color" value="#101a38"/></label>
+            <label class="field"><span>Text</span><input id="cText" type="color" value="#e8ecf6"/></label>
+            <label class="field"><span>Muted</span><input id="cMuted" type="color" value="#a8b1d6"/></label>
+            <label class="field"><span>Primary</span><input id="cPrimary" type="color" value="#3b82f6"/></label>
+            <label class="field"><span>Accent</span><input id="cAccent" type="color" value="#a855f7"/></label>
+            <label class="field"><span>Pink</span><input id="cPink" type="color" value="#f472b6"/></label>
+            <label class="field"><span>Yellow</span><input id="cYellow" type="color" value="#facc15"/></label>
+          </div>
+          <div class="row end">
+            <button id="applyTheme" class="btn primary">Apply theme</button>
+            <button id="resetTheme" class="btn ghost">Reset</button>
+          </div>
+          <div class="hint">You can make everything navy/blue/black/white/purple/pink/yellow as you like.</div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="cardHeader"><h2>Notifications</h2><span class="badge">🔔</span></div>
+        <div class="cardBody">
+          <div class="row" style="flex-wrap:wrap;">
+            <label class="toggle">
+              <input id="notifEnabled" type="checkbox"/>
+              <span>Enable reminder notifications (while this tab is open)</span>
+            </label>
+          </div>
+          <div class="row" style="flex-wrap:wrap;">
+            <button id="notifRequest" class="btn small primary">Request permission</button>
+            <button id="notifTest" class="btn small">Test notification</button>
+          </div>
+          <div class="hint">Browser notifications work offline, but your browser must be open.</div>
+        </div>
+      </section>
+
+
+      <section class="card">
+        <div class="cardHeader"><h2>Debug</h2><span class="badge mono">Local</span></div>
+        <div class="cardBody">
+          <div class="hint">If anything ever breaks, you’ll see a red error box at top.</div>
+        </div>
+      </section>
+    </section>
+
+  </main>
+</div>
+
+<!-- Quick Add Modal -->
+<div id="modal" class="modal" style="display:none">
+  <div class="modalCard">
+    <div class="modalHead">
+      <b>Quick Add</b>
+      <button id="closeModal" class="iconBtn">✕</button>
+    </div>
+    <div class="modalBody">
+      <div class="row">
+        <select id="qaType" class="w200">
+          <option value="todo">To‑Do</option>
+          <option value="reminder">Reminder</option>
+          <option value="plan">Plan block</option>
+          <option value="log">Log block</option>
+          <option value="expense">Expense</option>
+        </select>
+        <select id="qaCat" class="w200"></select>
+      </div>
+      <div class="row">
+        <input id="qaTitle" class="grow" placeholder="Title"/>
+      </div>
+      <div class="row">
+        <input id="qaStart" class="w140" type="time"/>
+        <input id="qaEnd" class="w140" type="time"/>
+        <input id="qaAmt" class="w140" type="number" step="0.5" placeholder="Amount"/>
+      </div>
+      <div class="row end">
+        <button id="qaAdd" class="btn primary">Add</button>
+      </div>
+      <div class="hint">Plan/Log blocks use start/end times. Expense uses amount.</div>
+    </div>
+  </div>
+</div>
+
+
+<div id="editModal" class="modal" style="display:none">
+  <div class="modalCard">
+    <div class="modalHead">
+      <b>Edit Block</b>
+      <button id="closeEdit" class="iconBtn">✕</button>
+    </div>
+    <div class="modalBody">
+      <div class="row">
+        <label class="field grow2"><span>Title</span><input id="ebTitle" placeholder="Title"/></label>
+        <label class="field w200"><span>Category</span><select id="ebCat"></select></label>
+      </div>
+      <div class="row">
+        <label class="field w160"><span>Start</span><input id="ebStart" type="time"/></label>
+        <label class="field w160"><span>End</span><input id="ebEnd" type="time"/></label>
+        <label class="field w160"><span>Status</span>
+          <select id="ebDone">
+            <option value="0">Active</option>
+            <option value="1">Done</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field grow"><span>Note</span><input id="ebNote" placeholder="Optional note"/></label>
+      </div>
+      <div class="row end">
+        <button id="deleteBlock" class="btn danger">Delete</button>
+        <button id="saveBlock" class="btn primary">Save</button>
+      </div>
+      <div class="hint">Tip: click a block to edit • right‑click still deletes.</div>
+    </div>
+  </div>
+</div>
+
+
+
+<div id="breatheModal" class="modal" style="display:none">
+  <div class="modalCard">
+    <div class="modalHead">
+      <b>Breathing Session</b>
+      <button id="breatheClose" class="btn small ghost">✕</button>
+    </div>
+    <div class="modalBody">
+      <div class="breatheWrap">
+        <div id="breatheCircle" class="breatheCircle"></div>
+        <div class="breatheText">
+          <div id="breathePhase" class="breathePhase">Ready</div>
+          <div id="breatheTimer" class="breatheTimer">01:00</div>
+        </div>
+      </div>
+      <div class="row end" style="margin-top:14px; gap:10px;">
+        <button id="breatheStart" class="btn primary">Start</button>
+        <button id="breatheStop" class="btn ghost">Stop</button>
+      </div>
+      <div class="hint">Inhale 4s • Hold 2s • Exhale 6s (5 cycles)</div>
+    </div>
+  </div>
+</div>
+<div id="fatalBox" class="fatal" hidden></div>
+
+<script src="app.js?v=70"></script>
+<script>
+  // PWA: register service worker for offline + installability
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
